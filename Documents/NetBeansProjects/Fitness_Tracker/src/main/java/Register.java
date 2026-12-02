@@ -3,7 +3,6 @@ import java.awt.event.*;
 import java.sql.*;
 
 public class Register extends JFrame implements ActionListener {
-
     private JButton REGISTER_btn, Back_btn, Password_btn;
     private JLabel Labelusername, Labelpassword, Labelconfirm;
     private JTextField usertxt;
@@ -104,7 +103,6 @@ public class Register extends JFrame implements ActionListener {
         try {
             Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
 
-            // check if the username already exists
             PreparedStatement check = connection.prepareStatement("SELECT username FROM users WHERE username = ?");
             check.setString(1, username);
             ResultSet RS = check.executeQuery();

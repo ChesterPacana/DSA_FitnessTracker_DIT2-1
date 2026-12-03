@@ -4,11 +4,10 @@ import java.awt.event.ActionEvent;
 import java.sql.*;
 
 public class FitnessTrackerApp extends JFrame implements ActionListener {
-
-    private JLabel lblHeader, lblDate, lblDateHint, lblGoalSection, lblGoalName, lblGoalType, lblGoalTarget, lblWorkoutSection, lblWorkoutName, lblCaloriesBurned, lblMealSection, lblMealName, lblMealCalories;
-    private JTextField txtDate, txtGoalName, txtGoalTarget, txtWorkoutName, txtCaloriesBurned, txtMealName, txtMealCalories;
+    private JLabel lblHeader, lblDate, lblDateHint, lblFind, lblGoalSection, lblGoalName, lblGoalType, lblGoalTarget, lblWorkoutSection, lblWorkoutName, lblCaloriesBurned, lblMealSection, lblMealName, lblMealCalories;
+    private JTextField txtDate, txtFind, txtGoalName, txtGoalTarget, txtWorkoutName, txtCaloriesBurned, txtMealName, txtMealCalories;
     private JComboBox<String> cmbGoalType, cmbView;
-    private JButton btnClear, btnConfirmGoal, btnConfirmWorkout, btnConfirmMeal, btnSearch;
+    private JButton btnClear, btnConfirmGoal, btnConfirmWorkout, btnConfirmMeal, btnSearch, btnFindWorkout, btnFindMeal, btnDeleteWorkout, btnDeleteMeal, btnDeleteGoal;
     private JTextArea txaProgressReport;
     private JScrollPane scrollReport;
     private static final String[] goalTypes = {
@@ -18,19 +17,23 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         "All Workouts", "All Meals", "All Goals", "Overall Progress"
     };
     private int totalWorkouts, totalBurned, totalMeals, totalEaten, dayBurned, dayEaten;
+    private int userId;
+    private String username;
 
-    FitnessTrackerApp() {
+    FitnessTrackerApp(int userId, String username) {
+        this.userId = userId;
+        this.username = username;
+
         setTitle("Fitness Tracker Application");
         setSize(1000, 590);
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        lblHeader = new JLabel("FITNESS TRACKER", SwingConstants.CENTER);
+        lblHeader = new JLabel("FITNESS TRACKER  -  " + username, SwingConstants.CENTER);
         lblHeader.setBounds(0, 10, 1000, 35);
         add(lblHeader);
 
-        // Date
         lblDate = new JLabel("Date:");
         lblDate.setBounds(30, 95, 120, 25);
         add(lblDate);
@@ -43,7 +46,6 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         lblDateHint.setBounds(150, 119, 190, 18);
         add(lblDateHint);
 
-        // Pitness gowl
         lblGoalSection = new JLabel("FITNESS GOALS");
         lblGoalSection.setBounds(30, 140, 250, 25);
         add(lblGoalSection);
@@ -72,7 +74,6 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         txtGoalTarget.setBounds(150, 245, 190, 25);
         add(txtGoalTarget);
 
-        // Working-working portion
         lblWorkoutSection = new JLabel("WORKOUT RECORD");
         lblWorkoutSection.setBounds(30, 295, 250, 25);
         add(lblWorkoutSection);
@@ -93,7 +94,6 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         txtCaloriesBurned.setBounds(150, 365, 190, 25);
         add(txtCaloriesBurned);
 
-        // Eto meal
         lblMealSection = new JLabel("MEAL RECORD");
         lblMealSection.setBounds(30, 415, 250, 25);
         add(lblMealSection);
@@ -114,7 +114,6 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         txtMealCalories.setBounds(150, 485, 190, 25);
         add(txtMealCalories);
 
-        // Butones
         btnClear = new JButton("Clear");
         btnClear.setBounds(360, 95, 150, 30);
         add(btnClear);
@@ -131,7 +130,6 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         btnConfirmMeal.setBounds(360, 467, 150, 30);
         add(btnConfirmMeal);
 
-        // Pang Search
         cmbView = new JComboBox<>(viewTypes);
         cmbView.setBounds(530, 95, 260, 25);
         add(cmbView);
@@ -140,13 +138,41 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         btnSearch.setBounds(805, 93, 120, 30);
         add(btnSearch);
 
+        lblFind = new JLabel("Enter ID:");
+        lblFind.setBounds(530, 130, 80, 25);
+        add(lblFind);
+
+        txtFind = new JTextField();
+        txtFind.setBounds(615, 130, 80, 25);
+        add(txtFind);
+
+        btnFindWorkout = new JButton("Find Workout");
+        btnFindWorkout.setBounds(705, 128, 120, 30);
+        add(btnFindWorkout);
+
+        btnFindMeal = new JButton("Find Meal");
+        btnFindMeal.setBounds(830, 128, 95, 30);
+        add(btnFindMeal);
+
+        btnDeleteWorkout = new JButton("Delete Workout");
+        btnDeleteWorkout.setBounds(530, 165, 125, 30);
+        add(btnDeleteWorkout);
+
+        btnDeleteMeal = new JButton("Delete Meal");
+        btnDeleteMeal.setBounds(665, 165, 125, 30);
+        add(btnDeleteMeal);
+
+        btnDeleteGoal = new JButton("Delete Goal");
+        btnDeleteGoal.setBounds(800, 165, 125, 30);
+        add(btnDeleteGoal);
+
         txaProgressReport = new JTextArea();
         txaProgressReport.setEditable(false);
         txaProgressReport.setLineWrap(true);
         txaProgressReport.setWrapStyleWord(true);
 
         scrollReport = new JScrollPane(txaProgressReport);
-        scrollReport.setBounds(530, 140, 410, 370);
+        scrollReport.setBounds(530, 205, 410, 305);
         add(scrollReport);
 
         btnClear.addActionListener(this);
@@ -154,25 +180,17 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         btnConfirmWorkout.addActionListener(this);
         btnConfirmMeal.addActionListener(this);
         btnSearch.addActionListener(this);
+        btnFindWorkout.addActionListener(this);
+        btnFindMeal.addActionListener(this);
+        btnDeleteWorkout.addActionListener(this);
+        btnDeleteMeal.addActionListener(this);
+        btnDeleteGoal.addActionListener(this);
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == btnClear) {
-            clearFields();
-            txtDate.setText("");
-        } else if (e.getSource() == btnConfirmGoal) {
-            confirmGoal();
-        } else if (e.getSource() == btnConfirmWorkout) {
-            confirmWorkout();
-        } else if (e.getSource() == btnConfirmMeal) {
-            confirmMeal();
-        } else if (e.getSource() == btnSearch) {
-            search();
-        }
-    }
-
-    private void clearFields() {
+        txtFind.setText("");
         txtGoalName.setText("");
         txtGoalTarget.setText("");
         cmbGoalType.setSelectedIndex(0);
@@ -180,23 +198,9 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         txtCaloriesBurned.setText("");
         txtMealName.setText("");
         txtMealCalories.setText("");
-    }
-
-    private Date readDate() {
-        String dateText = txtDate.getText().trim();
-        if (dateText.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please type the date (yyyy-mm-dd).");
-            return null;
-        }
-        try {
-            return Date.valueOf(dateText);
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, "Date must be in the format yyyy-mm-dd (example: 2026-11-02).");
-            return null;
-        }
-    }
-    private void confirmGoal() {
-        String goalName = txtGoalName.getText().trim();
+            txtDate.setText("");
+        } else if (e.getSource() == btnConfirmGoal) {
+            String goalName = txtGoalName.getText().trim();
         String targetText = txtGoalTarget.getText().trim();
         String goalType = (String) cmbGoalType.getSelectedItem();
 
@@ -220,16 +224,16 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
 
         try {
             Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
-            PreparedStatement statement = connection.prepareStatement("INSERT INTO goals (goalName, goalType, targetValue) VALUES (?, ?, ?)");
-            statement.setString(1, goalName);
-            statement.setString(2, goalType);
-            statement.setDouble(3, target);
+            PreparedStatement statement = connection.prepareStatement("INSERT INTO goals (user_id, goalName, goalType, targetValue) VALUES (?, ?, ?, ?)");
+            statement.setInt(1, userId);
+            statement.setString(2, goalName);
+            statement.setString(3, goalType);
+            statement.setDouble(4, target);
             statement.executeUpdate();
             statement.close();
             connection.close();
         } catch (SQLException ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Database connection error!");
+            dbError(ex);
             return;
         }
         JOptionPane.showMessageDialog(this, "Goal Saved: " + goalName);
@@ -237,9 +241,8 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         txtGoalTarget.setText("");
         cmbGoalType.setSelectedIndex(0);
         checkGoals(entryDate);
-    }
-    private void confirmWorkout() {
-        String workoutName = txtWorkoutName.getText().trim();
+        } else if (e.getSource() == btnConfirmWorkout) {
+            String workoutName = txtWorkoutName.getText().trim();
         String burnedText = txtCaloriesBurned.getText().trim();
 
         if (workoutName.isEmpty() || burnedText.isEmpty()) {
@@ -263,17 +266,17 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         int newId;
         try {
             Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
-            PreparedStatement statement = connection.prepareStatement("INSERT INTO workouts (name, caloriesBurned, entryDate) VALUES (?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
-            statement.setString(1, workoutName);
-            statement.setInt(2, caloriesBurned);
-            statement.setDate(3, entryDate);
+            PreparedStatement statement = connection.prepareStatement("INSERT INTO workouts (user_id, name, caloriesBurned, entryDate) VALUES (?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+            statement.setInt(1, userId);
+            statement.setString(2, workoutName);
+            statement.setInt(3, caloriesBurned);
+            statement.setDate(4, entryDate);
             statement.executeUpdate();
             newId = getNewId(statement);
             statement.close();
             connection.close();
         } catch (SQLException ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Database connection error!");
+            dbError(ex);
             return;
         }
 
@@ -281,9 +284,8 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         txtWorkoutName.setText("");
         txtCaloriesBurned.setText("");
         checkGoals(entryDate);
-    }
-    private void confirmMeal() {
-        String mealName = txtMealName.getText().trim();
+        } else if (e.getSource() == btnConfirmMeal) {
+            String mealName = txtMealName.getText().trim();
         String caloriesText = txtMealCalories.getText().trim();
 
         if (mealName.isEmpty() || caloriesText.isEmpty()) {
@@ -307,17 +309,17 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         int newId;
         try {
             Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
-            PreparedStatement statement = connection.prepareStatement("INSERT INTO meals (name, calories, entryDate) VALUES (?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
-            statement.setString(1, mealName);
-            statement.setInt(2, mealCalories);
-            statement.setDate(3, entryDate);
+            PreparedStatement statement = connection.prepareStatement("INSERT INTO meals (user_id, name, calories, entryDate) VALUES (?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+            statement.setInt(1, userId);
+            statement.setString(2, mealName);
+            statement.setInt(3, mealCalories);
+            statement.setDate(4, entryDate);
             statement.executeUpdate();
             newId = getNewId(statement);
             statement.close();
             connection.close();
         } catch (SQLException ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Database connection error!");
+            dbError(ex);
             return;
         }
 
@@ -325,7 +327,109 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         txtMealName.setText("");
         txtMealCalories.setText("");
         checkGoals(entryDate);
+        } else if (e.getSource() == btnSearch) {
+            int choice = cmbView.getSelectedIndex();
+
+        Date day = null;
+        if (choice >= 3) {
+            day = readDate();
+            if (day == null) {
+                return;
+            }
+        }
+        try {
+            Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
+            String text = "";
+
+            if (choice == 0) {
+                text = listWorkouts(connection);
+            } else if (choice == 1) {
+                text = listMeals(connection);
+            } else if (choice == 2) {
+                text = listGoals(connection);
+            } else {
+                text = buildReport(connection, day);
+            }
+
+            connection.close();
+            txaProgressReport.setText(text);
+            txaProgressReport.setCaretPosition(0);
+        } catch (SQLException ex) {
+            dbError(ex);
+        }
+        } else if (e.getSource() == btnFindWorkout) {
+            int id = readId("find");
+        if (id == -1) {
+            return;
+        }
+
+        try {
+            Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
+            BinarySearchTree<Workout> tree = loadWorkoutTree(connection);
+            connection.close();
+
+            Workout found = tree.search(id);
+            if (found == null) {
+                txaProgressReport.setText("Workout #" + id + " was not found.");
+            } else {
+                txaProgressReport.setText("WORKOUT FOUND (binary search tree)\n"
+                        + "ID: " + found.getWorkoutId() + "\n"
+                        + "Name: " + found.getName() + "\n"
+                        + "Calories Burned: " + found.getCaloriesBurned() + " kcal\n"
+                        + "Found after " + tree.getSteps() + " step(s) in a tree of " + tree.size() + " workouts\n");
+            }
+            txaProgressReport.setCaretPosition(0);
+        } catch (SQLException ex) {
+            dbError(ex);
+        };
+        } else if (e.getSource() == btnFindMeal) {
+            int id = readId("find");
+        if (id == -1) {
+            return;
+        }
+
+        try {
+            Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
+            BinarySearchTree<Meal> tree = loadMealTree(connection);
+            connection.close();
+
+            Meal found = tree.search(id);
+            if (found == null) {
+                txaProgressReport.setText("Meal #" + id + " was not found.");
+            } else {
+                txaProgressReport.setText("MEAL FOUND (binary search tree)\n"
+                        + "ID: " + found.getMealId() + "\n"
+                        + "Name: " + found.getName() + "\n"
+                        + "Calories: " + found.getCalories() + " kcal\n"
+                        + "Found after " + tree.getSteps() + " step(s) in a tree of " + tree.size() + " meals\n");
+            }
+            txaProgressReport.setCaretPosition(0);
+        } catch (SQLException ex) {
+            dbError(ex);
+        }
+        } else if (e.getSource() == btnDeleteWorkout) {
+            deleteRecord("workouts", "workoutId", "Workout");
+        } else if (e.getSource() == btnDeleteMeal) {
+            deleteRecord("meals", "mealId", "Meal");
+        } else if (e.getSource() == btnDeleteGoal) {
+            deleteRecord("goals", "id", "Goal");
+        }
     }
+
+    private Date readDate() {
+        String dateText = txtDate.getText().trim();
+        if (dateText.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please type the date (yyyy-mm-dd).");
+            return null;
+        }
+        try {
+            return Date.valueOf(dateText);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, "Date must be in the format yyyy-mm-dd (example: 2026-11-02).");
+            return null;
+        }
+    }
+    
     private int getNewId(PreparedStatement statement) throws SQLException {
         ResultSet keys = statement.getGeneratedKeys();
         int newId = 0;
@@ -336,42 +440,47 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         return newId;
     }
     private void loadTotals(Connection connection, Date day) throws SQLException {
-        Statement statement = connection.createStatement();
-
-        ResultSet RS = statement.executeQuery("SELECT COUNT(*), COALESCE(SUM(caloriesBurned), 0) FROM workouts");
+        PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*), COALESCE(SUM(caloriesBurned), 0) FROM workouts WHERE user_id = ?");
+        statement.setInt(1, userId);
+        ResultSet RS = statement.executeQuery();
         RS.next();
         totalWorkouts = RS.getInt(1);
         totalBurned = RS.getInt(2);
         RS.close();
+        statement.close();
 
-        RS = statement.executeQuery("SELECT COUNT(*), COALESCE(SUM(calories), 0) FROM meals");
+        statement = connection.prepareStatement("SELECT COUNT(*), COALESCE(SUM(calories), 0) FROM meals WHERE user_id = ?");
+        statement.setInt(1, userId);
+        RS = statement.executeQuery();
         RS.next();
         totalMeals = RS.getInt(1);
         totalEaten = RS.getInt(2);
         RS.close();
         statement.close();
 
-        PreparedStatement dayStatement = connection.prepareStatement("SELECT COALESCE(SUM(caloriesBurned), 0) FROM workouts WHERE entryDate = ?");
-        dayStatement.setDate(1, day);
-        RS = dayStatement.executeQuery();
+        statement = connection.prepareStatement("SELECT COALESCE(SUM(caloriesBurned), 0) FROM workouts WHERE user_id = ? AND entryDate = ?");
+        statement.setInt(1, userId);
+        statement.setDate(2, day);
+        RS = statement.executeQuery();
         RS.next();
         dayBurned = RS.getInt(1);
         RS.close();
-        dayStatement.close();
+        statement.close();
 
-        dayStatement = connection.prepareStatement("SELECT COALESCE(SUM(calories), 0) FROM meals WHERE entryDate = ?");
-        dayStatement.setDate(1, day);
-        RS = dayStatement.executeQuery();
+        statement = connection.prepareStatement("SELECT COALESCE(SUM(calories), 0) FROM meals WHERE user_id = ? AND entryDate = ?");
+        statement.setInt(1, userId);
+        statement.setDate(2, day);
+        RS = statement.executeQuery();
         RS.next();
         dayEaten = RS.getInt(1);
         RS.close();
-        dayStatement.close();
+        statement.close();
     }
     private int currentValueFor(String goalType) {
         if (goalType.equals("Calories Burned")) {
             return dayBurned;
         } else {
-            return dayEaten;   // Calorie Limit
+            return dayEaten;
         }
     }
     private void checkGoals(Date day) {
@@ -379,8 +488,9 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
             Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
             loadTotals(connection, day);
 
-            Statement statement = connection.createStatement();
-            ResultSet RS = statement.executeQuery("SELECT goalName, goalType, targetValue FROM goals");
+            PreparedStatement statement = connection.prepareStatement("SELECT goalName, goalType, targetValue FROM goals WHERE user_id = ?");
+            statement.setInt(1, userId);
+            ResultSet RS = statement.executeQuery();
 
             String notifications = "";
             while (RS.next()) {
@@ -411,45 +521,14 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
                 JOptionPane.showMessageDialog(this, notifications, "Goal Notification", JOptionPane.INFORMATION_MESSAGE);
             }
         } catch (SQLException ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Database connection error!");
+            dbError(ex);
         }
     }
-    private void search() {
-        int choice = cmbView.getSelectedIndex();
-
-        Date day = null;
-        if (choice >= 3) {
-            day = readDate();
-            if (day == null) {
-                return;
-            }
-        }
-        try {
-            Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
-            String text = "";
-
-            if (choice == 0) {
-                text = listWorkouts(connection);
-            } else if (choice == 1) {
-                text = listMeals(connection);
-            } else if (choice == 2) {
-                text = listGoals(connection);
-            } else {
-                text = buildReport(connection, day);
-            }
-
-            connection.close();
-            txaProgressReport.setText(text);
-            txaProgressReport.setCaretPosition(0);
-        } catch (SQLException ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Database connection error!");
-        }
-    }
+  
     private String listWorkouts(Connection connection) throws SQLException {
-        Statement statement = connection.createStatement();
-        ResultSet RS = statement.executeQuery("SELECT workoutId, name, caloriesBurned, entryDate FROM workouts");
+        PreparedStatement statement = connection.prepareStatement("SELECT workoutId, name, caloriesBurned, entryDate FROM workouts WHERE user_id = ?");
+        statement.setInt(1, userId);
+        ResultSet RS = statement.executeQuery();
         String text = "WORKOUTS\n";
         boolean found = false;
         while (RS.next()) {
@@ -466,8 +545,9 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
     }
 
     private String listMeals(Connection connection) throws SQLException {
-        Statement statement = connection.createStatement();
-        ResultSet RS = statement.executeQuery("SELECT mealId, name, calories, entryDate FROM meals");
+        PreparedStatement statement = connection.prepareStatement("SELECT mealId, name, calories, entryDate FROM meals WHERE user_id = ?");
+        statement.setInt(1, userId);
+        ResultSet RS = statement.executeQuery();
         String text = "MEALS\n";
         boolean found = false;
         while (RS.next()) {
@@ -484,8 +564,9 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
     }
 
     private String listGoals(Connection connection) throws SQLException {
-        Statement statement = connection.createStatement();
-        ResultSet RS = statement.executeQuery("SELECT id, goalName, goalType, targetValue FROM goals");
+        PreparedStatement statement = connection.prepareStatement("SELECT id, goalName, goalType, targetValue FROM goals WHERE user_id = ?");
+        statement.setInt(1, userId);
+        ResultSet RS = statement.executeQuery();
         String text = "GOALS\n";
         boolean found = false;
         while (RS.next()) {
@@ -524,8 +605,9 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         report += "\nNet calories on " + day + " (eaten - burned): " + (dayEaten - dayBurned) + " kcal\n";
         report += "\nFITNESS GOALS (" + day + ")\n";
 
-        Statement statement = connection.createStatement();
-        ResultSet RS = statement.executeQuery("SELECT goalName, goalType, targetValue FROM goals");
+        PreparedStatement statement = connection.prepareStatement("SELECT goalName, goalType, targetValue FROM goals WHERE user_id = ?");
+        statement.setInt(1, userId);
+        ResultSet RS = statement.executeQuery();
         boolean hasGoals = false;
         while (RS.next()) {
             hasGoals = true;
@@ -545,5 +627,92 @@ public class FitnessTrackerApp extends JFrame implements ActionListener {
         RS.close();
         statement.close();
         return report;
+    }
+
+    private BinarySearchTree<Workout> loadWorkoutTree(Connection connection) throws SQLException {
+        BinarySearchTree<Workout> tree = new BinarySearchTree<>();
+
+        PreparedStatement statement = connection.prepareStatement("SELECT workoutId, name, caloriesBurned FROM workouts WHERE user_id = ?");
+        statement.setInt(1, userId);
+        ResultSet RS = statement.executeQuery();
+        while (RS.next()) {
+            Workout workout = new Workout(RS.getInt("workoutId"), RS.getString("name"), RS.getInt("caloriesBurned"));
+            tree.insert(workout.getWorkoutId(), workout);
+        }
+        RS.close();
+        statement.close();
+        return tree;
+    }
+
+    private BinarySearchTree<Meal> loadMealTree(Connection connection) throws SQLException {
+        BinarySearchTree<Meal> tree = new BinarySearchTree<>();
+
+        PreparedStatement statement = connection.prepareStatement("SELECT mealId, name, calories FROM meals WHERE user_id = ?");
+        statement.setInt(1, userId);
+        ResultSet RS = statement.executeQuery();
+        while (RS.next()) {
+            Meal meal = new Meal(RS.getInt("mealId"), RS.getString("name"), RS.getInt("calories"));
+            tree.insert(meal.getMealId(), meal);
+        }
+        RS.close();
+        statement.close();
+        return tree;
+    }
+
+    private void deleteRecord(String table, String idColumn, String label) {
+        int id = readId("delete");
+        if (id == -1) {
+            return;
+        }
+
+        int answer = JOptionPane.showConfirmDialog(this,
+                "Delete " + label + " #" + id + "?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
+            PreparedStatement statement = connection.prepareStatement("DELETE FROM " + table + " WHERE " + idColumn + " = ? AND user_id = ?");
+            statement.setInt(1, id);
+            statement.setInt(2, userId);
+            int deleted = statement.executeUpdate();
+            statement.close();
+            connection.close();
+
+            if (deleted > 0) {
+                JOptionPane.showMessageDialog(this, label + " #" + id + " deleted.");
+                txtFind.setText("");
+                txaProgressReport.setText("");
+            } else {
+                JOptionPane.showMessageDialog(this, label + " #" + id + " was not found.");
+            }
+        } catch (SQLException ex) {
+            dbError(ex);
+        }
+    }
+
+    private int readId(String action) {
+        String idText = txtFind.getText().trim();
+        if (idText.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter an ID to " + action + ".");
+            return -1;
+        }
+        try {
+            int id = Integer.parseInt(idText);
+            if (id < 1) {
+                JOptionPane.showMessageDialog(this, "ID must be 1 or higher.");
+                return -1;
+            }
+            return id;
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "ID must be a whole number.");
+            return -1;
+        }
+    }
+
+    private void dbError(SQLException ex) {
+        ex.printStackTrace();
+        JOptionPane.showMessageDialog(this, "Database connection error!");
     }
 }

@@ -1,12 +1,9 @@
 import javax.swing.*;
 import java.awt.event.*;
+import java.sql.*;
 import java.util.Arrays;
 
 public class Login extends JFrame implements ActionListener {
-
-    // Placeholder credentials (replace with a database check later)
-    private static final String VALID_USERNAME = "admin";
-    private static final String VALID_PASSWORD = "1234";
     private static final int MAX_ATTEMPTS = 3;
 
     private JButton LOGIN_btn, SignUp_btn, Password_btn;
@@ -52,12 +49,11 @@ public class Login extends JFrame implements ActionListener {
         SignUp_btn.setBounds(130, 280, 130, 30);
         add(SignUp_btn);
 
-        // Register listeners (without these, nothing happens on click)
         Password_btn.addActionListener(this);
         LOGIN_btn.addActionListener(this);
         SignUp_btn.addActionListener(this);
         usertxt.addActionListener(this);
-        password.addActionListener(this);   // Enter key submits
+        password.addActionListener(this);
     }
 
     @Override
@@ -69,7 +65,8 @@ public class Login extends JFrame implements ActionListener {
         } else if (source == LOGIN_btn || source == usertxt || source == password) {
             handleLogin();
         } else if (source == SignUp_btn) {
-            JOptionPane.showMessageDialog(this, "Sign-up page coming soon.");
+            new Register().setVisible(true);
+            dispose();
         }
     }
 
@@ -87,7 +84,7 @@ public class Login extends JFrame implements ActionListener {
         String username = usertxt.getText().trim();
         char[] passChars = password.getPassword();
         String pass = new String(passChars);
-        Arrays.fill(passChars, '\0');
+        Arrays.fill(passChars, (char) 0);
 
         if (username.isEmpty() || pass.isEmpty()) {
             JOptionPane.showMessageDialog(this,
@@ -101,10 +98,32 @@ public class Login extends JFrame implements ActionListener {
             return;
         }
 
-        if (username.equals(VALID_USERNAME) && pass.equals(VALID_PASSWORD)) {
+        boolean found = false;
+        int userId = 0;
+        try {
+            Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
+            PreparedStatement statement = connection.prepareStatement("SELECT id FROM users WHERE username = ? AND password = ?");
+            statement.setString(1, username);
+            statement.setString(2, pass);
+            ResultSet RS = statement.executeQuery();
+            found = RS.next();
+            if (found) {
+                userId = RS.getInt("id");
+            }
+            RS.close();
+            statement.close();
+            connection.close();
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Database connection error!");
+            return;
+        }
+
+        if (found) {
             JOptionPane.showMessageDialog(this,
                     "Welcome, " + username + "!",
                     "Login Successful", JOptionPane.INFORMATION_MESSAGE);
+            new FitnessTrackerApp(userId, username).setVisible(true);
             dispose();
         } else {
             attempts++;
@@ -123,9 +142,5 @@ public class Login extends JFrame implements ActionListener {
                 password.requestFocus();
             }
         }
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new Login().setVisible(true));
     }
 }

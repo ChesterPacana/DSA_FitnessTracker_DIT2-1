@@ -4,7 +4,6 @@ import java.sql.*;
 import java.util.Arrays;
 
 public class Login extends JFrame implements ActionListener {
-
     private static final int MAX_ATTEMPTS = 3;
 
     private JButton LOGIN_btn, SignUp_btn, Password_btn;
@@ -50,12 +49,11 @@ public class Login extends JFrame implements ActionListener {
         SignUp_btn.setBounds(130, 280, 130, 30);
         add(SignUp_btn);
 
-        
         Password_btn.addActionListener(this);
         LOGIN_btn.addActionListener(this);
         SignUp_btn.addActionListener(this);
         usertxt.addActionListener(this);
-        password.addActionListener(this);  
+        password.addActionListener(this);
     }
 
     @Override
@@ -100,15 +98,18 @@ public class Login extends JFrame implements ActionListener {
             return;
         }
 
-       
         boolean found = false;
+        int userId = 0;
         try {
             Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/fitness_tracker", "root", "");
-            PreparedStatement statement = connection.prepareStatement("SELECT username FROM users WHERE username = ? AND password = ?");
+            PreparedStatement statement = connection.prepareStatement("SELECT id FROM users WHERE username = ? AND password = ?");
             statement.setString(1, username);
             statement.setString(2, pass);
             ResultSet RS = statement.executeQuery();
             found = RS.next();
+            if (found) {
+                userId = RS.getInt("id");
+            }
             RS.close();
             statement.close();
             connection.close();
@@ -122,7 +123,7 @@ public class Login extends JFrame implements ActionListener {
             JOptionPane.showMessageDialog(this,
                     "Welcome, " + username + "!",
                     "Login Successful", JOptionPane.INFORMATION_MESSAGE);
-            new FitnessTrackerApp().setVisible(true);
+            new FitnessTrackerApp(userId, username).setVisible(true);
             dispose();
         } else {
             attempts++;
@@ -142,5 +143,4 @@ public class Login extends JFrame implements ActionListener {
             }
         }
     }
-
 }
